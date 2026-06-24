@@ -39,7 +39,7 @@ export default function DepartPage() {
     const text = `🎁 我拆出了一条旅行盲盒路线！
 
 📍 ${route.title}
-🏙️ ${inputs.location} · ${inputs.duration}
+🏙️ ${inputs.location} · ${inputs.daysCount}天
 📅 ${totalDays}天 · ${totalStops}个打卡点
 💰 预估 ${formatCurrency(route.totalBudget)}
 

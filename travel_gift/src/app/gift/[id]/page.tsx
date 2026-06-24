@@ -111,7 +111,7 @@ export default function GiftDetailPage() {
         <div className="flex-1">
           <AppHeader
             title={gift.route.title}
-            subtitle={`📍 ${gift.inputs.location} · ${gift.inputs.duration}`}
+            subtitle={`📍 ${gift.inputs.location} · ${gift.inputs.daysCount}天`}
           />
         </div>
         <Button

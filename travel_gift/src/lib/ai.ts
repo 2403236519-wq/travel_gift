@@ -21,7 +21,7 @@ export const StopSchema = z.object({
 
 export const RoutePlanSchema = z.object({
   title: z.string().min(1).max(30).describe("路线名称，不超过30字"),
-  stops: z.array(StopSchema).min(3).max(8).describe("停留点列表，3-8个"),
+  stops: z.array(StopSchema).min(3).max(20).describe("停留点列表，3-20个"),
   totalBudget: z.number().min(0).describe("预估总花费"),
   tips: z.string().max(200).optional().describe("出行小贴士"),
 });
@@ -58,21 +58,20 @@ function buildUserPrompt(inputs: {
   preferences: string[];
   budget: number;
   location: string;
-  duration: string;
+  daysCount: number;
   people: number;
 }): string {
+  const totalStops = Math.min(8, 3 + inputs.daysCount * 2);
   return `城市：${inputs.location}
 
-请为${inputs.location}设计一条${inputs.duration}的旅行路线。
+为${inputs.location}设计一条${inputs.daysCount}天旅行路线，包含${totalStops}个停留点。
 
-- 旅行偏好: ${inputs.preferences.join("、")}
-- 预算: ${inputs.budget}元
+- 偏好: ${inputs.preferences.join("、")}
+- 总预算: ${inputs.budget}元
 - 人数: ${inputs.people}人
-- 时长: ${inputs.duration}
+- 天数: ${inputs.daysCount}天
 
-重点推荐${inputs.preferences.slice(0, 3).join("、")}类地点。
-
-再次强调：所有推荐必须在${inputs.location}市内。`;
+所有地点在${inputs.location}市内，真实存在。`;
 }
 
 // ==================== 核心生成函数 ====================
@@ -91,7 +90,7 @@ async function callDeepSeek(
       model: "deepseek-chat",
       messages,
       temperature: 0.85,
-      max_tokens: 2000,
+      max_tokens: 4000,
       response_format: { type: "json_object" },
     }),
   });
@@ -119,7 +118,7 @@ export async function generateRoute(inputs: {
   preferences: string[];
   budget: number;
   location: string;
-  duration: string;
+  daysCount: number;
   people: number;
 }): Promise<GeneratedRoute> {
   let lastError: string | null = null;

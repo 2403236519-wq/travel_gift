@@ -10,11 +10,11 @@ export type Preference =
   | "citywalk"
   | "历史古建";
 
-export type Duration = "半天" | "1天" | "2天1夜" | "3天2夜";
-
 export interface WizardInputs {
   location: string;
-  duration: Duration | null;
+  startDate: string;   // YYYY-MM-DD
+  endDate: string;      // YYYY-MM-DD
+  daysCount: number;    // 自动计算
   people: number;
   budget: number;
   preferences: Preference[];

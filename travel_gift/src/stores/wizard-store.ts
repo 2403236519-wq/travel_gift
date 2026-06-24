@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { WizardInputs, RoutePlan, RouteDay, RouteStop, Preference, Duration } from "@/types";
+import type { WizardInputs, RoutePlan, RouteDay, RouteStop, Preference } from "@/types";
 
 type WizardStep = 1 | 2 | 3 | 4 | 5;
 
@@ -13,7 +13,7 @@ interface WizardState {
   // 用户输入
   inputs: WizardInputs;
   setLocation: (location: string) => void;
-  setDuration: (duration: Duration) => void;
+  setDateRange: (startDate: string, endDate: string) => void;
   setPeople: (people: number) => void;
   setBudget: (budget: number) => void;
   setPreferences: (preferences: Preference[]) => void;
@@ -39,9 +39,26 @@ interface WizardState {
   reset: () => void;
 }
 
+function getToday(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+function getTomorrow(): string {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+function daysBetween(start: string, end: string): number {
+  const s = new Date(start);
+  const e = new Date(end);
+  return Math.max(1, Math.round((e.getTime() - s.getTime()) / 86400000) + 1);
+}
+
 const defaultInputs: WizardInputs = {
   location: "",
-  duration: null,
+  startDate: getToday(),
+  endDate: getTomorrow(),
+  daysCount: 2,
   people: 1,
   budget: 500,
   preferences: [],
@@ -56,8 +73,15 @@ export const useWizardStore = create<WizardState>((set) => ({
   inputs: { ...defaultInputs },
   setLocation: (location) =>
     set((s) => ({ inputs: { ...s.inputs, location } })),
-  setDuration: (duration) =>
-    set((s) => ({ inputs: { ...s.inputs, duration } })),
+  setDateRange: (startDate, endDate) =>
+    set((s) => ({
+      inputs: {
+        ...s.inputs,
+        startDate,
+        endDate,
+        daysCount: daysBetween(startDate, endDate),
+      },
+    })),
   setPeople: (people) => set((s) => ({ inputs: { ...s.inputs, people } })),
   setBudget: (budget) => set((s) => ({ inputs: { ...s.inputs, budget } })),
   setPreferences: (preferences) =>

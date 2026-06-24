@@ -9,7 +9,7 @@ const RequestSchema = z.object({
   preferences: z.array(z.string()).min(1).max(9),
   budget: z.number().min(50).max(10000),
   location: z.string().min(1).max(20),
-  duration: z.string().min(1),
+  daysCount: z.number().min(1).max(30),
   people: z.number().min(1).max(10),
 });
 
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
       preferences: inputs.preferences,
       budget: inputs.budget,
       location: inputs.location,
-      duration: inputs.duration,
+      daysCount: inputs.daysCount,
       people: inputs.people,
     });
 

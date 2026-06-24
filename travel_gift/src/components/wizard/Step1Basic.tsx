@@ -2,36 +2,20 @@
 
 import { useWizardStore } from "@/stores/wizard-store";
 import { Button } from "@/components/ui/button";
-import type { Duration } from "@/types";
+import { formatCurrency } from "@/lib/utils";
 
 const POPULAR_CITIES = [
   "北京", "上海", "广州", "深圳", "杭州", "成都", "重庆", "西安",
   "南京", "武汉", "长沙", "厦门", "青岛", "大理", "苏州", "桂林",
 ];
 
-const DURATIONS: { key: Duration; label: string; emoji: string }[] = [
-  { key: "半天", label: "半天", emoji: "☀️" },
-  { key: "1天", label: "1天", emoji: "🌤️" },
-  { key: "2天1夜", label: "2天1夜", emoji: "🌙" },
-  { key: "3天2夜", label: "3天2夜", emoji: "🏕️" },
-];
-
 const PEOPLE_OPTIONS = [1, 2, 3, 4, 5, 6];
 
-const BUDGET_OPTIONS = [
-  { value: 200, label: "¥200" },
-  { value: 500, label: "¥500" },
-  { value: 1000, label: "¥1000" },
-  { value: 2000, label: "¥2000" },
-];
-
 export function Step1Basic() {
-  const { inputs, setLocation, setDuration, setPeople, setBudget, nextStep } =
+  const { inputs, setLocation, setDateRange, setPeople, setBudget, nextStep } =
     useWizardStore();
 
-  const canNext =
-    inputs.location.trim().length > 0 &&
-    inputs.duration !== null;
+  const canNext = inputs.location.trim().length > 0;
 
   return (
     <div className="space-y-6">
@@ -64,27 +48,30 @@ export function Step1Basic() {
         </div>
       </div>
 
-      {/* 2. 你想去多久 */}
+      {/* 2. 想去多久 —— 日历日期选择 */}
       <div>
         <label className="block text-sm font-medium mb-3 text-muted-foreground">
-          ⏱️ 你想去多久？
+          📅 你想去多久？
         </label>
-        <div className="grid grid-cols-4 gap-2">
-          {DURATIONS.map((d) => (
-            <button
-              key={d.key}
-              onClick={() => setDuration(d.key)}
-              className={`flex flex-col items-center gap-1 py-3 px-1 rounded-2xl border-2 transition-all active:scale-95 ${
-                inputs.duration === d.key
-                  ? "border-amber-400 bg-amber-50"
-                  : "border-border hover:border-amber-200"
-              }`}
-            >
-              <span className="text-xl">{d.emoji}</span>
-              <span className="text-xs font-medium">{d.label}</span>
-            </button>
-          ))}
+        <div className="flex items-center gap-2">
+          <input
+            type="date"
+            value={inputs.startDate}
+            onChange={(e) => setDateRange(e.target.value, inputs.endDate)}
+            className="flex-1 px-3 py-3 rounded-2xl border-2 border-border bg-white text-sm focus:outline-none focus:border-amber-400 transition-colors"
+          />
+          <span className="text-muted-foreground text-sm">→</span>
+          <input
+            type="date"
+            value={inputs.endDate}
+            min={inputs.startDate}
+            onChange={(e) => setDateRange(inputs.startDate, e.target.value)}
+            className="flex-1 px-3 py-3 rounded-2xl border-2 border-border bg-white text-sm focus:outline-none focus:border-amber-400 transition-colors"
+          />
         </div>
+        <p className="text-center text-sm font-medium text-amber-700 mt-2">
+          共 {inputs.daysCount} 天
+        </p>
       </div>
 
       {/* 3. 几个人 */}
@@ -112,25 +99,33 @@ export function Step1Basic() {
         </div>
       </div>
 
-      {/* 4. 预算是多少 */}
+      {/* 4. 预算是多少 —— 滑块 */}
       <div>
         <label className="block text-sm font-medium mb-3 text-muted-foreground">
           💰 预算是多少？
         </label>
-        <div className="grid grid-cols-4 gap-2">
-          {BUDGET_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              onClick={() => setBudget(opt.value)}
-              className={`py-2.5 rounded-2xl border-2 text-sm font-medium transition-all active:scale-95 ${
-                inputs.budget === opt.value
-                  ? "border-amber-400 bg-amber-50 text-amber-800"
-                  : "border-border hover:border-amber-200"
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
+        <div className="bg-white rounded-2xl border-2 border-border p-4">
+          <div className="text-center mb-3">
+            <span className="text-2xl font-bold text-amber-600">
+              {formatCurrency(inputs.budget)}
+            </span>
+          </div>
+          <input
+            type="range"
+            min="100"
+            max="5000"
+            step="100"
+            value={inputs.budget}
+            onChange={(e) => setBudget(Number(e.target.value))}
+            className="w-full h-2 rounded-full appearance-none cursor-pointer accent-amber-500"
+            style={{
+              background: `linear-gradient(to right, #fbbf24 0%, #fbbf24 ${(inputs.budget / 5000) * 100}%, #e5e7eb ${(inputs.budget / 5000) * 100}%, #e5e7eb 100%)`,
+            }}
+          />
+          <div className="flex justify-between text-[10px] text-muted-foreground mt-1.5">
+            <span>¥100</span>
+            <span>¥5000</span>
+          </div>
         </div>
       </div>
 

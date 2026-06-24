@@ -47,7 +47,7 @@ export function Step3Reveal() {
           preferences: inputs.preferences,
           budget: inputs.budget,
           location: inputs.location,
-          duration: inputs.duration,
+          daysCount: inputs.daysCount,
           people: inputs.people,
         }),
       });
@@ -94,7 +94,7 @@ export function Step3Reveal() {
             为你定制的盲盒已准备就绪
           </p>
           <div className="text-sm text-muted-foreground space-y-1">
-            <p>📍 {inputs.location} | ⏱ {inputs.duration}</p>
+            <p>📍 {inputs.location} | 📅 {inputs.daysCount}天</p>
             <p>👥 {inputs.people}人 | 💰 ¥{inputs.budget}</p>
           </div>
 

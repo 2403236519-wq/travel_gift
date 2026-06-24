@@ -57,7 +57,7 @@ export default function HistoryPage() {
                 <span>·</span>
                 <span>{gift.route.stops.length}站</span>
                 <span>·</span>
-                <span>{gift.inputs.duration}</span>
+                <span>{gift.inputs.daysCount}天</span>
               </div>
             </button>
           ))}
