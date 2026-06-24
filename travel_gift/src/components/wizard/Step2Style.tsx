@@ -22,7 +22,7 @@ export function Step2Style() {
   const toggle = (key: Preference) => {
     const current = inputs.preferences;
     if (current.includes(key)) {
-      setPreferences(current.filter((p) => p !== key));
+      setPreferences(current.filter((p: Preference) => p !== key));
     } else {
       setPreferences([...current, key]);
     }

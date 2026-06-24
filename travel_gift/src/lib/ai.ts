@@ -29,30 +29,10 @@ export const RoutePlanSchema = z.object({
 export type GeneratedRoute = z.infer<typeof RoutePlanSchema>;
 
 // ==================== Prompt ====================
-const SYSTEM_PROMPT = `你是一个专业的本地旅行路线设计师。为用户生成半日/一日游路线。
+const SYSTEM_PROMPT = `你是旅行路线设计师。你的所有输出必须严格限定在用户指定的城市内。
 
-关键规则：
-1. 你必须只推荐用户指定城市内的地点。如果用户说"杭州"，你只能推荐杭州的景点（如西湖、灵隐寺），严禁推荐其他城市
-2. 地点名称必须是真实的、具体的名称（如"西湖"、"灵隐寺"、"知味观"），严禁使用"城市公园"、"老字号面馆"等通用描述
-3. 相邻POI之间的驾车距离不应超过20公里（同城路线）
-4. 总花费不能超过用户预算
-5. 严格遵循用户指定的旅行风格
-
-你必须返回如下JSON格式，不要输出其他内容：
-{
-  "title": "路线名称",
-  "stops": [
-    {
-      "name": "具体POI名称",
-      "poiType": "attraction|restaurant|cafe|shopping|nature|entertainment|other",
-      "estimatedCost": 数字,
-      "durationMinutes": 数字,
-      "reason": "推荐理由"
-    }
-  ],
-  "totalBudget": 数字,
-  "tips": "出行贴士"
-}`;
+输出JSON结构：
+{"title":"XX市YY路线","stops":[{"name":"POI名","poiType":"attraction|restaurant|cafe|shopping|nature|entertainment|other","estimatedCost":0,"durationMinutes":60,"reason":"理由"}],"totalBudget":0,"tips":"贴士"}`
 
 function buildUserPrompt(inputs: {
   preferences: string[];
@@ -61,17 +41,18 @@ function buildUserPrompt(inputs: {
   daysCount: number;
   people: number;
 }): string {
-  const totalStops = Math.min(8, 3 + inputs.daysCount * 2);
-  return `城市：${inputs.location}
+  const totalStops = Math.min(10, 3 + inputs.daysCount * 2);
+  const c = inputs.location;
+  return `重要：以下所有地点必须是${c}市内的真实POI，绝对不能推荐${c}市以外的地方。
 
-为${inputs.location}设计一条${inputs.daysCount}天旅行路线，包含${totalStops}个停留点。
+为${c}市设计${inputs.daysCount}天路线，${totalStops}个${c}市POI。
+偏好：${inputs.preferences.join("、")}
+预算${inputs.budget}元，${inputs.people}人
 
-- 偏好: ${inputs.preferences.join("、")}
-- 总预算: ${inputs.budget}元
-- 人数: ${inputs.people}人
-- 天数: ${inputs.daysCount}天
-
-所有地点在${inputs.location}市内，真实存在。`;
+JSON要求：
+- title必须包含"${c}"
+- stops所有name必须是${c}的真实地点
+- 禁止出现${c}以外城市的任何POI`
 }
 
 // ==================== 核心生成函数 ====================
@@ -97,7 +78,7 @@ async function callDeepSeek(
 
   if (!res.ok) {
     const err = await res.text();
-    throw new Error(`DeepSeek API error ${res.status}: ${err}`);
+    throw new Error(`DeepSeek API error ${res.status}: ${err.slice(0, 200)}`);
   }
 
   const data = await res.json();
@@ -105,10 +86,8 @@ async function callDeepSeek(
 }
 
 function extractJSON(text: string): string {
-  // 尝试提取 JSON 块
   const match = text.match(/```json\n?([\s\S]*?)\n?```/);
   if (match) return match[1];
-  // 尝试直接匹配 {...}
   const braceMatch = text.match(/\{[\s\S]*\}/);
   if (braceMatch) return braceMatch[0];
   return text;
@@ -123,31 +102,26 @@ export async function generateRoute(inputs: {
 }): Promise<GeneratedRoute> {
   let lastError: string | null = null;
 
-  // 最多重试 2 次
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const raw = await callDeepSeek([
-        { role: "system", content: SYSTEM_PROMPT },
+        { role: "system", content: SYSTEM_PROMPT + `\n\n当前任务必须只推荐${inputs.location}市的真实地点。` },
         { role: "user", content: buildUserPrompt(inputs) },
       ]);
 
       const json = extractJSON(raw);
       const parsed = JSON.parse(json);
 
-      // Zod 校验
       const result = RoutePlanSchema.safeParse(parsed);
       if (result.success) return result.data;
 
       console.warn(
         `第${attempt + 1}次解析失败:`,
-        result.error.issues.map((i) => i.path.join(".") + ": " + i.message)
+        JSON.stringify(result.error.issues.slice(0, 3))
       );
-      lastError = `数据格式不符: ${result.error.issues
-        .slice(0, 3)
-        .map((i) => i.message)
-        .join("; ")}`;
+      lastError = `格式不符: ${result.error.issues.map(i => i.message).join("; ")}`;
     } catch (e) {
-      console.warn(`第${attempt + 1}次调用失败:`, e);
+      console.error(`第${attempt + 1}次失败:`, e instanceof Error ? e.message : e);
       lastError = e instanceof Error ? e.message : "Unknown error";
     }
   }

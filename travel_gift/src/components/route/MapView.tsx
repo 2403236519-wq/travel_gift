@@ -14,7 +14,8 @@ export function MapView({ stops, className }: MapViewProps) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    let map: unknown = null;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let map: any = null;
     let mounted = true;
 
     async function initMap() {
@@ -85,8 +86,8 @@ export function MapView({ stops, className }: MapViewProps) {
 
     return () => {
       mounted = false;
-      if (map && typeof (map as { destroy?: () => void }).destroy === "function") {
-        (map as { destroy: () => void }).destroy();
+      if (map && typeof map.destroy === "function") {
+        map.destroy();
       }
     };
   }, [stops]);

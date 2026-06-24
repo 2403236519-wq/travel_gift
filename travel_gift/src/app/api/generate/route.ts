@@ -113,8 +113,10 @@ export async function POST(request: Request) {
       );
     }
 
-    console.error("生成路线失败:", e instanceof Error ? e.message : e);
-    console.error("详细错误:", JSON.stringify(e, Object.getOwnPropertyNames(e)));
+    console.error("=== 生成路线失败 ===");
+    console.error("Error:", e instanceof Error ? e.message : e);
+    if (e instanceof Error && e.stack) console.error("Stack:", e.stack);
+    if (e instanceof Error && e.cause) console.error("Cause:", e.cause);
     return NextResponse.json(
       { success: false, error: "生成失败，请重试" },
       { status: 500 }

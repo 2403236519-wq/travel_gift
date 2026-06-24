@@ -25,7 +25,7 @@ export default function DepartPage() {
 
   const totalStops =
     adjustedDays.length > 0
-      ? adjustedDays.reduce((s, d) => s + d.stops.length, 0)
+      ? adjustedDays.reduce((s: number, d: { stops: unknown[] }) => s + d.stops.length, 0)
       : route.stops.length;
 
   const totalDays =

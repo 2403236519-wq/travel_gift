@@ -140,9 +140,9 @@ export const useWizardStore = create<WizardState>((set) => ({
         adjustedDays: [{ dayIndex: 0, stops: [...s.route.stops] }],
       };
     }),
-  getAdjustedStops: () => {
-    const state = useWizardStore.getState();
-    return state.adjustedDays.flatMap((d) => d.stops);
+  getAdjustedStops: (): RouteStop[] => {
+    const state = useWizardStore.getState() as WizardState;
+    return state.adjustedDays.flatMap((d: RouteDay) => d.stops);
   },
 
   reset: () =>

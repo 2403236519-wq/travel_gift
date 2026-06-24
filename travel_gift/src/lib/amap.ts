@@ -168,7 +168,7 @@ export async function validateStops(
         city
       );
       // 存储到结果中（后面合并用）
-      (curr as Record<string, unknown>)._drive = drive;
+      (curr as unknown as Record<string, unknown>)._drive = drive;
     }
   }
 

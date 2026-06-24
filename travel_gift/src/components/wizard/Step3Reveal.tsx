@@ -20,6 +20,7 @@ export function Step3Reveal() {
     route,
     setRoute,
     setGiftId,
+    giftId,
     isGenerating,
     setIsGenerating,
     setStep,
@@ -148,7 +149,7 @@ export function Step3Reveal() {
             {/* 警告提示 */}
             {route.warnings && route.warnings.length > 0 && (
               <div className="p-3 rounded-xl bg-yellow-50 border border-yellow-200 text-sm text-yellow-800">
-                {route.warnings.map((w, i) => (
+                {route.warnings.map((w: string, i: number) => (
                   <p key={i}>⚠️ {w}</p>
                 ))}
               </div>

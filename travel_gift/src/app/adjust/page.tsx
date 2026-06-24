@@ -53,7 +53,7 @@ export default function AdjustPage() {
     e.preventDefault();
   };
 
-  const allStops: RouteStop[] = adjustedDays.flatMap((d) => d.stops);
+  const allStops: RouteStop[] = adjustedDays.flatMap((d: { stops: RouteStop[] }) => d.stops);
 
   return (
     <main className="min-h-screen p-4 max-w-lg mx-auto space-y-6">
@@ -66,7 +66,7 @@ export default function AdjustPage() {
           📅 拖拽调整日程（拖动停靠点到目标天）
         </h2>
 
-        {adjustedDays.map((day) => (
+        {adjustedDays.map((day: { dayIndex: number; stops: RouteStop[] }) => (
           <div
             key={day.dayIndex}
             className="rounded-2xl border-2 border-dashed p-4 space-y-2 transition-colors"
@@ -99,7 +99,7 @@ export default function AdjustPage() {
               </p>
             ) : (
               <div className="space-y-2">
-                {day.stops.map((stop, stopIdx) => (
+                {day.stops.map((stop: RouteStop, stopIdx: number) => (
                   <div
                     key={`${stopIdx}-${stop.name}`}
                     draggable
