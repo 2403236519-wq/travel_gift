@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { AppHeader } from "@/components/ui/AppHeader";
@@ -70,7 +71,17 @@ export default function DepartPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
       >
-        <AppHeader title="出发！" subtitle="一切就绪" />
+        <div className="flex items-center justify-between">
+          <AppHeader title="出发！" subtitle="一切就绪" />
+          <div className="flex items-center gap-2 shrink-0">
+            <button onClick={() => router.back()} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+              ← 返回
+            </button>
+            <Link href="/history" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+              📋 历史
+            </Link>
+          </div>
+        </div>
         <ProgressBar currentStep={5} />
 
         {/* 庆祝 */}

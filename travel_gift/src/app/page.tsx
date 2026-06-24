@@ -9,6 +9,7 @@ import { Step1Basic } from "@/components/wizard/Step1Basic";
 import { Step2Style } from "@/components/wizard/Step2Style";
 import { Step3Reveal } from "@/components/wizard/Step3Reveal";
 import { Button } from "@/components/ui/button";
+import { WaveBottom } from "@/components/ui/WaveDecoration";
 import { motion, AnimatePresence } from "framer-motion";
 
 const STEP_TITLES: Record<number, string> = {
@@ -32,9 +33,16 @@ export default function Home() {
   // ========== 首页 Landing ==========
   if (!started) {
     return (
-      <main className="min-h-screen flex flex-col items-center justify-center p-6 max-w-lg mx-auto">
+      <main className="min-h-screen flex flex-col items-center justify-center p-6 max-w-lg mx-auto relative overflow-hidden">
+        {/* 装饰 */}
+        <div className="absolute top-6 left-4 text-3xl opacity-30 pointer-events-none">🏔️</div>
+        <div className="absolute top-10 right-6 text-2xl opacity-25 pointer-events-none">🌊</div>
+        <div className="absolute bottom-24 left-6 text-2xl opacity-25 pointer-events-none">🏝️</div>
+        <div className="absolute bottom-32 right-4 text-3xl opacity-20 pointer-events-none">⛵</div>
+        <WaveBottom />
+
         <motion.div
-          className="text-center space-y-10 w-full"
+          className="text-center space-y-10 w-full relative z-10"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}

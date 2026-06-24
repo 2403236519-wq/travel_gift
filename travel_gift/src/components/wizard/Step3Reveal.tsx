@@ -124,12 +124,22 @@ export function Step3Reveal() {
       {/* 加载中 */}
       {isGenerating && (
         <div className="text-center py-12 space-y-4">
-          <div className="text-6xl animate-spin">🎲</div>
-          <p className="text-muted-foreground animate-pulse">
-            正在为你生成专属路线...
-          </p>
-          <p className="text-xs text-muted-foreground">
-            AI正在设计中，最多等待30秒
+          {/* 天空背景 */}
+          <div className="relative w-48 h-48 mx-auto">
+            {/* 云朵 */}
+            <span className="absolute top-3 left-2 text-4xl animate-pulse" style={{ animationDuration: "2.5s" }}>☁️</span>
+            <span className="absolute top-8 right-3 text-3xl animate-pulse" style={{ animationDuration: "3s" }}>☁️</span>
+            <span className="absolute bottom-10 left-1 text-2xl animate-pulse" style={{ animationDuration: "2s" }}>☁️</span>
+            {/* 飞行的飞机 */}
+            <div className="absolute inset-0 flex items-center justify-center">
+              <span className="text-6xl animate-bounce">✈️</span>
+            </div>
+            {/* 山 */}
+            <span className="absolute bottom-0 left-2 text-3xl">🏔️</span>
+            <span className="absolute bottom-0 right-2 text-2xl">⛰️</span>
+          </div>
+          <p className="text-sm text-muted-foreground animate-pulse">
+            正在为你绘制旅行路线...
           </p>
         </div>
       )}

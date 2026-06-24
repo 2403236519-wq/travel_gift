@@ -6,7 +6,7 @@ import type { RoutePlan, RouteStop } from "@/types";
 
 const RequestSchema = z.object({
   preferences: z.array(z.string()).min(1).max(9),
-  budget: z.number().min(50).max(10000),
+  budget: z.number().min(100).max(10000),
   location: z.string().min(1).max(20),
   daysCount: z.number().min(1).max(30),
   people: z.number().min(1).max(10),

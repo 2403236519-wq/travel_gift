@@ -9,7 +9,7 @@ const POPULAR_CITIES = [
   "南京", "武汉", "长沙", "厦门", "青岛", "大理", "苏州", "桂林",
 ];
 
-const PEOPLE_OPTIONS = [1, 2, 3, 4, 5, 6];
+const PEOPLE_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 export function Step1Basic() {
   const { inputs, setLocation, setDateRange, setPeople, setBudget, nextStep } =
@@ -107,19 +107,19 @@ export function Step1Basic() {
         <input
           type="range"
           min="100"
-          max="5000"
+          max="10000"
           step="100"
           value={inputs.budget}
           onChange={(e) => setBudget(Number(e.target.value))}
           className="w-full h-2 rounded-full appearance-none cursor-pointer"
           style={{
             accentColor: "#E8955C",
-            background: `linear-gradient(to right, #E8955C 0%, #E8955C ${(inputs.budget / 5000) * 100}%, #EDE4DB ${(inputs.budget / 5000) * 100}%, #EDE4DB 100%)`,
+            background: `linear-gradient(to right, #E8955C 0%, #E8955C ${(inputs.budget / 10000) * 100}%, #EDE4DB ${(inputs.budget / 10000) * 100}%, #EDE4DB 100%)`,
           }}
         />
         <div className="flex justify-between text-xs text-muted-foreground">
           <span>¥100</span>
-          <span>¥5000</span>
+          <span>¥10000</span>
         </div>
       </div>
 
