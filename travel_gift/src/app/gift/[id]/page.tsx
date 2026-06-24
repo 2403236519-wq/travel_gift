@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { AppHeader } from "@/components/ui/AppHeader";
 import { MapView } from "@/components/route/MapView";
 import { RouteTimeline } from "@/components/route/RouteTimeline";
 import { Button } from "@/components/ui/button";
@@ -108,25 +109,17 @@ export default function GiftDetailPage() {
     <main className="min-h-screen p-4 max-w-lg mx-auto space-y-6 pb-20">
       {/* 顶栏 */}
       <div className="flex items-center gap-3">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => router.back()}
-          className="shrink-0"
-        >
-          ← 返回
-        </Button>
-        <div className="flex-1 min-w-0">
-          <h1 className="text-lg font-bold truncate">{gift.route.title}</h1>
-          <p className="text-xs text-muted-foreground">
-            📍 {gift.inputs.location} · {gift.inputs.style}
-          </p>
+        <div className="flex-1">
+          <AppHeader
+            title={gift.route.title}
+            subtitle={`📍 ${gift.inputs.location} · ${gift.inputs.style}`}
+          />
         </div>
         <Button
           variant={editMode ? "default" : "outline"}
           size="sm"
           onClick={() => setEditMode(!editMode)}
-          className="rounded-lg text-xs"
+          className="rounded-lg text-xs shrink-0"
         >
           {editMode ? "完成" : "编辑"}
         </Button>

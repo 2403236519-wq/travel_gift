@@ -158,27 +158,41 @@ export function Step3Reveal() {
               </div>
             )}
 
-            <div className="flex gap-3 pt-2">
+            <div className="space-y-2">
               <Button
-                onClick={() => {
-                  if (giftId) router.push(`/gift/${giftId}`);
-                }}
-                className="flex-1 rounded-xl"
+                onClick={() => router.push("/adjust")}
+                className="w-full h-12 rounded-xl text-base"
               >
-                查看详情 🗺️
+                调整路线 ✏️
               </Button>
+              <div className="flex gap-2">
+                <Button
+                  onClick={() => {
+                    if (giftId) router.push(`/gift/${giftId}`);
+                  }}
+                  variant="outline"
+                  className="flex-1 rounded-xl"
+                >
+                  查看详情 🗺️
+                </Button>
+                <Button
+                  onClick={() => {
+                    setRoute(null as unknown as RoutePlan);
+                    setGiftId(null as unknown as string);
+                    setStep(2);
+                  }}
+                  variant="outline"
+                  className="flex-1 rounded-xl"
+                >
+                  换风格再来
+                </Button>
+              </div>
               <Button
-                onClick={() => {
-                  setRoute(null as unknown as RoutePlan);
-                  setGiftId(null as unknown as string);
-                  setStep(2);
-                }}
-                variant="outline"
-                className="flex-1 rounded-xl"
+                onClick={reset}
+                variant="ghost"
+                className="w-full rounded-xl text-muted-foreground"
+                size="sm"
               >
-                换风格再来一盒
-              </Button>
-              <Button onClick={reset} variant="ghost" className="rounded-xl flex-shrink-0">
                 重新开始
               </Button>
             </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AppHeader } from "@/components/ui/AppHeader";
 import { Button } from "@/components/ui/button";
 import { getHistory } from "@/lib/storage";
 import { formatCurrency } from "@/lib/utils";
@@ -17,18 +18,7 @@ export default function HistoryPage() {
 
   return (
     <main className="min-h-screen p-4 max-w-lg mx-auto space-y-6">
-      {/* 顶栏 */}
-      <div className="flex items-center gap-3">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => router.push("/")}
-          className="shrink-0"
-        >
-          ← 首页
-        </Button>
-        <h1 className="text-lg font-bold">📋 历史记录</h1>
-      </div>
+      <AppHeader title="📋 历史记录" />
 
       {gifts.length === 0 ? (
         <div className="text-center py-20 space-y-4">
