@@ -19,20 +19,25 @@ export const StopSchema = z.object({
   reason: z.string().min(1).max(80).describe("推荐理由，一句话"),
 });
 
+const DaySchema = z.object({
+  dayLabel: z.string().describe("如 'Day 1' 或 '第1天'"),
+  stops: z.array(StopSchema).min(1).max(8).describe("当天停留点"),
+});
+
 export const RoutePlanSchema = z.object({
-  title: z.string().min(1).max(30).describe("路线名称，不超过30字"),
-  stops: z.array(StopSchema).min(3).max(20).describe("停留点列表，3-20个"),
-  totalBudget: z.number().min(0).describe("预估总花费"),
-  tips: z.string().max(200).optional().describe("出行小贴士"),
+  title: z.string().min(1).max(30).describe("路线名称"),
+  days: z.array(DaySchema).min(1).max(7).describe("按天分组的路线"),
+  totalBudget: z.number().min(0).describe("预估总花费（所有天合计）"),
+  tips: z.string().max(200).optional().describe("出行贴士"),
 });
 
 export type GeneratedRoute = z.infer<typeof RoutePlanSchema>;
 
 // ==================== Prompt ====================
-const SYSTEM_PROMPT = `你是旅行路线设计师。你的所有输出必须严格限定在用户指定的城市内。
+const SYSTEM_PROMPT = `你是旅行路线设计师。严格使用用户指定城市的真实POI。禁止使用"老字号小吃店""城市公园"等泛化名称，必须用"西湖""知味观"这样的具体真实名称。
 
-输出JSON结构：
-{"title":"XX市YY路线","stops":[{"name":"POI名","poiType":"attraction|restaurant|cafe|shopping|nature|entertainment|other","estimatedCost":0,"durationMinutes":60,"reason":"理由"}],"totalBudget":0,"tips":"贴士"}`
+JSON结构：
+{"title":"路线名","days":[{"dayLabel":"Day 1","stops":[{"name":"具体POI名","poiType":"attraction|restaurant|cafe|shopping|nature|entertainment|other","estimatedCost":0,"durationMinutes":60,"reason":"理由"}]}],"totalBudget":0,"tips":"贴士"}`
 
 function buildUserPrompt(inputs: {
   preferences: string[];

@@ -48,16 +48,15 @@ export interface RouteStop {
   warning?: string;
 }
 
-// 多天路线
 export interface RouteDay {
-  dayIndex: number;
+  dayLabel: string;          // "Day 1" | "第1天"
   stops: RouteStop[];
 }
 
 export interface RoutePlan {
   title: string;
-  stops: RouteStop[];       // 原始单天列表
-  days?: RouteDay[];         // 调整后的多天分组
+  stops: RouteStop[];       // 兼容旧版：全部站点的平铺列表
+  days: RouteDay[];          // AI 直接输出的按天分组
   totalBudget: number;
   totalDistance?: number;
   tips?: string;

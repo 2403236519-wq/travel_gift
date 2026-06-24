@@ -6,7 +6,7 @@ import { AppHeader } from "@/components/ui/AppHeader";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Button } from "@/components/ui/button";
 import { useWizardStore } from "@/stores/wizard-store";
-import type { RouteStop } from "@/types";
+import type { RouteDay, RouteStop } from "@/types";
 
 export default function AdjustPage() {
   const router = useRouter();
@@ -66,25 +66,25 @@ export default function AdjustPage() {
           📅 拖拽调整日程（拖动停靠点到目标天）
         </h2>
 
-        {adjustedDays.map((day: { dayIndex: number; stops: RouteStop[] }) => (
+        {adjustedDays.map((day: RouteDay) => (
           <div
-            key={day.dayIndex}
+            key={day.dayLabel}
             className="rounded-2xl border-2 border-dashed p-4 space-y-2 transition-colors"
             style={{
               borderColor: dragIdx ? "#f59e0b" : "#e5e7eb",
               backgroundColor: dragIdx ? "#fffbeb" : "#fafaf9",
             }}
-            onDrop={() => handleDrop(day.dayIndex)}
+            onDrop={() => handleDrop(adjustedDays.indexOf(day))}
             onDragOver={handleDragOver}
           >
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-sm">
-                Day {day.dayIndex + 1} · {day.stops.length}个停靠点
+                {day.dayLabel} · {day.stops.length}个停靠点
               </h3>
               <div className="flex gap-1">
                 {adjustedDays.length > 1 && (
                   <button
-                    onClick={() => removeDay(day.dayIndex)}
+                    onClick={() => removeDay(adjustedDays.indexOf(day))}
                     className="text-[10px] px-2 py-1 rounded-lg bg-red-100 text-red-600 hover:bg-red-200"
                   >
                     删除
@@ -103,10 +103,10 @@ export default function AdjustPage() {
                   <div
                     key={`${stopIdx}-${stop.name}`}
                     draggable
-                    onDragStart={() => handleDragStart(stopIdx, day.dayIndex)}
+                    onDragStart={() => handleDragStart(stopIdx, adjustedDays.indexOf(day))}
                     className={`flex items-center gap-3 p-3 rounded-xl border bg-white cursor-grab active:cursor-grabbing transition-all hover:shadow-md ${
                       dragIdx?.stopIdx === stopIdx &&
-                      dragIdx?.dayIdx === day.dayIndex
+                      dragIdx?.dayIdx === adjustedDays.indexOf(day)
                         ? "opacity-40 scale-95"
                         : ""
                     }`}
