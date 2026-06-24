@@ -33,31 +33,27 @@ export function Step2Style() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold text-center mb-1">
-          你的旅行偏好
-        </h2>
-        <p className="text-sm text-muted-foreground text-center">
+        <h2 className="text-xl font-bold text-center">你的旅行偏好</h2>
+        <p className="text-sm text-muted-foreground text-center mt-1">
           选择你感兴趣的类型，可多选
         </p>
       </div>
 
-      <div className="grid grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-3 gap-3">
         {PREFERENCES.map((p) => {
           const selected = inputs.preferences.includes(p.key);
           return (
             <button
               key={p.key}
               onClick={() => toggle(p.key)}
-              className={`flex flex-col items-center gap-1.5 p-4 rounded-2xl border-2 transition-all active:scale-95 ${
+              className={`flex flex-col items-center gap-1.5 p-4 rounded-2xl border-2 transition-all ${
                 selected
-                  ? "border-amber-400 bg-amber-50 shadow-sm"
-                  : "border-border hover:border-amber-200 bg-white"
+                  ? "border-primary bg-primary/10 shadow-md shadow-primary/10 scale-105"
+                  : "border-border bg-white hover:border-primary/30 hover:shadow-sm"
               }`}
             >
               <span className="text-2xl">{p.emoji}</span>
-              <span
-                className={`text-sm font-medium ${selected ? "text-amber-800" : ""}`}
-              >
+              <span className={`text-sm font-semibold ${selected ? "text-primary" : ""}`}>
                 {p.key}
               </span>
               <span className="text-[10px] text-muted-foreground leading-tight text-center">
@@ -72,15 +68,20 @@ export function Step2Style() {
         <Button
           onClick={prevStep}
           variant="outline"
-          className="flex-1 h-12 rounded-2xl"
+          className="flex-1 h-14 rounded-2xl font-medium"
         >
           ← 返回
         </Button>
         <Button
           onClick={nextStep}
           disabled={!canNext}
-          className="flex-1 h-12 text-base rounded-2xl"
-          size="lg"
+          className="flex-1 h-14 text-base rounded-2xl font-semibold"
+          style={{
+            background: canNext
+              ? "linear-gradient(135deg, #E8955C, #D4734A)"
+              : undefined,
+            boxShadow: canNext ? "0 6px 20px rgba(232, 149, 92, 0.3)" : undefined,
+          }}
         >
           拆盲盒！🎁
         </Button>

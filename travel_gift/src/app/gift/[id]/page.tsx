@@ -108,7 +108,15 @@ export default function GiftDetailPage() {
     <main className="min-h-screen p-4 max-w-lg mx-auto space-y-6 pb-20">
       {/* 顶栏 */}
       <div className="flex items-center gap-3">
-        <div className="flex-1">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => router.back()}
+          className="shrink-0 rounded-xl"
+        >
+          ← 返回
+        </Button>
+        <div className="flex-1 min-w-0">
           <AppHeader
             title={gift.route.title}
             subtitle={`📍 ${gift.inputs.location} · ${gift.inputs.daysCount}天`}
