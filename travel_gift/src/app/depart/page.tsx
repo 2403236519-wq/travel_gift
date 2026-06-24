@@ -39,7 +39,7 @@ export default function DepartPage() {
     const text = `🎁 我拆出了一条旅行盲盒路线！
 
 📍 ${route.title}
-🏙️ ${inputs.location} · ${inputs.style}
+🏙️ ${inputs.location} · ${inputs.duration}
 📅 ${totalDays}天 · ${totalStops}个打卡点
 💰 预估 ${formatCurrency(route.totalBudget)}
 
@@ -109,7 +109,7 @@ export default function DepartPage() {
               💰 {formatCurrency(route.totalBudget)}
             </span>
             <span className="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 text-xs font-medium">
-              🎯 {inputs.style}
+              🎯 {inputs.preferences.slice(0, 2).join("·")}
             </span>
             <span className="px-2.5 py-1 rounded-lg bg-green-50 text-green-700 text-xs font-medium">
               📌 {totalStops}个打卡点

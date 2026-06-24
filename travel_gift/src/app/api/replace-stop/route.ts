@@ -3,9 +3,8 @@ import { z } from "zod";
 import { StopSchema } from "@/lib/ai";
 
 const RequestSchema = z.object({
-  interests: z.array(z.string()).min(1),
+  preferences: z.array(z.string()).min(1),
   location: z.string().min(1),
-  style: z.string().min(1),
   prevStopName: z.string().optional(),
   nextStopName: z.string().optional(),
 });
@@ -33,12 +32,11 @@ export async function POST(request: Request) {
           {
             role: "user",
             content: `请为${inputs.location}市推荐一个新地点，替换当前地点。
-- 旅行风格: ${inputs.style}
-- 兴趣: ${inputs.interests.join("、")}
+- 旅行偏好: ${inputs.preferences.join("、")}
 - 上一个地点: ${inputs.prevStopName || "（起始站）"}
 - 下一个地点: ${inputs.nextStopName || "（终点站）"}
 - 新地点必须与前后站位置接近（${inputs.location}市内）
-- 风格和兴趣要保持一致
+- 偏好保持一致
 
 只返回一个JSON对象：{"name":"地点名","poiType":"类型","estimatedCost":数字,"durationMinutes":数字,"reason":"理由"}`,
           },

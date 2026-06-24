@@ -6,11 +6,11 @@ import type { RoutePlan, RouteStop } from "@/types";
 
 // 输入校验
 const RequestSchema = z.object({
-  interests: z.array(z.string()).min(1).max(6),
+  preferences: z.array(z.string()).min(1).max(9),
   budget: z.number().min(50).max(10000),
   location: z.string().min(1).max(20),
+  duration: z.string().min(1),
   people: z.number().min(1).max(10),
-  style: z.string().min(1),
 });
 
 export async function POST(request: Request) {
@@ -19,7 +19,13 @@ export async function POST(request: Request) {
     const inputs = RequestSchema.parse(body);
 
     // Step 1: 调用 DeepSeek 生成路线
-    const generated = await generateRoute(inputs);
+    const generated = await generateRoute({
+      preferences: inputs.preferences,
+      budget: inputs.budget,
+      location: inputs.location,
+      duration: inputs.duration,
+      people: inputs.people,
+    });
 
     // Step 2: 高德校验（Key 未配置时跳过）
     const amapConfigured =

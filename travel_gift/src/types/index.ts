@@ -1,15 +1,23 @@
 // ==================== 用户输入 ====================
-export type Interest =
-  | "美食" | "人文" | "自然" | "购物" | "运动" | "拍照";
+export type Preference =
+  | "经典必玩"
+  | "拍照出片"
+  | "自然风光"
+  | "吃吃喝喝"
+  | "逛街购物"
+  | "文艺展览"
+  | "小众探索"
+  | "citywalk"
+  | "历史古建";
 
-export type Style = "文艺" | "探险" | "悠闲" | "潮玩";
+export type Duration = "半天" | "1天" | "2天1夜" | "3天2夜";
 
 export interface WizardInputs {
-  interests: Interest[];
-  budget: number;
   location: string;
+  duration: Duration | null;
   people: number;
-  style: Style | null;
+  budget: number;
+  preferences: Preference[];
 }
 
 // ==================== POI类型 ====================

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { WizardInputs, RoutePlan, RouteDay, RouteStop, Interest, Style } from "@/types";
+import type { WizardInputs, RoutePlan, RouteDay, RouteStop, Preference, Duration } from "@/types";
 
 type WizardStep = 1 | 2 | 3 | 4 | 5;
 
@@ -12,11 +12,11 @@ interface WizardState {
 
   // 用户输入
   inputs: WizardInputs;
-  setInterests: (interests: Interest[]) => void;
-  setBudget: (budget: number) => void;
   setLocation: (location: string) => void;
+  setDuration: (duration: Duration) => void;
   setPeople: (people: number) => void;
-  setStyle: (style: Style) => void;
+  setBudget: (budget: number) => void;
+  setPreferences: (preferences: Preference[]) => void;
 
   // 生成结果
   isGenerating: boolean;
@@ -40,11 +40,11 @@ interface WizardState {
 }
 
 const defaultInputs: WizardInputs = {
-  interests: [],
-  budget: 500,
   location: "",
+  duration: null,
   people: 1,
-  style: null,
+  budget: 500,
+  preferences: [],
 };
 
 export const useWizardStore = create<WizardState>((set) => ({
@@ -54,13 +54,14 @@ export const useWizardStore = create<WizardState>((set) => ({
   prevStep: () => set((s) => ({ step: Math.max(s.step - 1, 1) as WizardStep })),
 
   inputs: { ...defaultInputs },
-  setInterests: (interests) =>
-    set((s) => ({ inputs: { ...s.inputs, interests } })),
-  setBudget: (budget) => set((s) => ({ inputs: { ...s.inputs, budget } })),
   setLocation: (location) =>
     set((s) => ({ inputs: { ...s.inputs, location } })),
+  setDuration: (duration) =>
+    set((s) => ({ inputs: { ...s.inputs, duration } })),
   setPeople: (people) => set((s) => ({ inputs: { ...s.inputs, people } })),
-  setStyle: (style) => set((s) => ({ inputs: { ...s.inputs, style } })),
+  setBudget: (budget) => set((s) => ({ inputs: { ...s.inputs, budget } })),
+  setPreferences: (preferences) =>
+    set((s) => ({ inputs: { ...s.inputs, preferences } })),
 
   isGenerating: false,
   setIsGenerating: (isGenerating) => set({ isGenerating }),

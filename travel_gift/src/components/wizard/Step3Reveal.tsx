@@ -44,11 +44,11 @@ export function Step3Reveal() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          interests: inputs.interests,
+          preferences: inputs.preferences,
           budget: inputs.budget,
           location: inputs.location,
+          duration: inputs.duration,
           people: inputs.people,
-          style: inputs.style,
         }),
       });
 
@@ -71,7 +71,7 @@ export function Step3Reveal() {
       const gift: Gift = {
         id: giftId,
         createdAt: Date.now(),
-        inputs,
+        inputs: { ...inputs },
         route: newRoute,
       };
       addToHistory(gift);
@@ -94,12 +94,8 @@ export function Step3Reveal() {
             为你定制的盲盒已准备就绪
           </p>
           <div className="text-sm text-muted-foreground space-y-1">
-            <p>
-              📍 {inputs.location} | 💰 ¥{inputs.budget}
-            </p>
-            <p>
-              👥 {inputs.people}人 | 🎯 {inputs.style}
-            </p>
+            <p>📍 {inputs.location} | ⏱ {inputs.duration}</p>
+            <p>👥 {inputs.people}人 | 💰 ¥{inputs.budget}</p>
           </div>
 
           <GiftBox phase={phase} onOpen={handleOpen} />

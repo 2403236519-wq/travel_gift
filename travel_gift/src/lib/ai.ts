@@ -55,19 +55,22 @@ const SYSTEM_PROMPT = `你是一个专业的本地旅行路线设计师。为用
 }`;
 
 function buildUserPrompt(inputs: {
-  interests: string[];
+  preferences: string[];
   budget: number;
   location: string;
+  duration: string;
   people: number;
-  style: string;
 }): string {
   return `城市：${inputs.location}
 
-请为${inputs.location}设计一条${inputs.style}风格的一日游。
+请为${inputs.location}设计一条${inputs.duration}的旅行路线。
 
-- 兴趣: ${inputs.interests.join("、")}
+- 旅行偏好: ${inputs.preferences.join("、")}
 - 预算: ${inputs.budget}元
 - 人数: ${inputs.people}人
+- 时长: ${inputs.duration}
+
+重点推荐${inputs.preferences.slice(0, 3).join("、")}类地点。
 
 再次强调：所有推荐必须在${inputs.location}市内。`;
 }
@@ -113,11 +116,11 @@ function extractJSON(text: string): string {
 }
 
 export async function generateRoute(inputs: {
-  interests: string[];
+  preferences: string[];
   budget: number;
   location: string;
+  duration: string;
   people: number;
-  style: string;
 }): Promise<GeneratedRoute> {
   let lastError: string | null = null;
 

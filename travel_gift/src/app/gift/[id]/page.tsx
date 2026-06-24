@@ -44,9 +44,8 @@ export default function GiftDetailPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          interests: gift.inputs.interests,
+          preferences: gift.inputs.preferences,
           location: gift.inputs.location,
-          style: gift.inputs.style,
           prevStopName: index > 0 ? gift.route.stops[index - 1].name : undefined,
           nextStopName:
             index < gift.route.stops.length - 1
@@ -112,7 +111,7 @@ export default function GiftDetailPage() {
         <div className="flex-1">
           <AppHeader
             title={gift.route.title}
-            subtitle={`📍 ${gift.inputs.location} · ${gift.inputs.style}`}
+            subtitle={`📍 ${gift.inputs.location} · ${gift.inputs.duration}`}
           />
         </div>
         <Button
