@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useWizardStore } from "@/stores/wizard-store";
 import { Step1Basic } from "@/components/wizard/Step1Basic";
 import { Step2Style } from "@/components/wizard/Step2Style";
@@ -13,7 +14,13 @@ export default function Home() {
     <main className="min-h-screen flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-lg mx-auto">
         {/* 标题 */}
-        <div className="text-center mb-8">
+        <div className="text-center mb-8 relative">
+          <Link
+            href="/history"
+            className="absolute right-0 top-0 text-xs text-muted-foreground hover:text-foreground transition-colors"
+          >
+            📋 历史
+          </Link>
           <h1 className="text-3xl font-bold tracking-tight">🎁 旅行盲盒</h1>
           <p className="text-muted-foreground mt-2">
             拆出一段属于你的旅程

@@ -1,67 +1,189 @@
 "use client";
 
+import { useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { useWizardStore } from "@/stores/wizard-store";
+import { GiftBox } from "@/components/gift/GiftBox";
+import { Confetti } from "@/components/gift/Confetti";
+import { RouteCardReveal } from "@/components/gift/RouteCardReveal";
 import { Button } from "@/components/ui/button";
+import { addToHistory } from "@/lib/storage";
+import { nanoid } from "nanoid";
+import type { RoutePlan, Gift, GenerateResponse } from "@/types";
+
+type AnimPhase = "shaking" | "opening" | "revealing" | "revealed";
 
 export function Step3Reveal() {
-  const { inputs, route, reset } = useWizardStore();
+  const router = useRouter();
+  const {
+    inputs,
+    route,
+    setRoute,
+    setGiftId,
+    isGenerating,
+    setIsGenerating,
+    setStep,
+    reset,
+  } = useWizardStore();
 
-  if (!route) {
-    // 还没有路线 = 显示盲盒
-    return (
-      <div className="text-center space-y-4">
-        <p className="text-muted-foreground">
-          为你定制的盲盒已准备就绪
-        </p>
-        <div className="text-sm text-muted-foreground space-y-1">
-          <p>📍 {inputs.location} | 💰 ¥{inputs.budget}</p>
-          <p>👥 {inputs.people}人 | 🎯 {inputs.style}</p>
-        </div>
-        {/* TODO: GiftBox 组件 */}
-        <div className="py-12 text-8xl animate-bounce">🎁</div>
-        <p className="text-sm text-muted-foreground">点击礼盒拆开盲盒</p>
-        <Button
-          variant="outline"
-          onClick={reset}
-          className="rounded-xl"
-        >
-          ← 返回修改
-        </Button>
-      </div>
-    );
-  }
+  const [phase, setPhase] = useState<AnimPhase>(
+    route ? "revealed" : "shaking"
+  );
+  const [error, setError] = useState<string | null>(null);
 
-  // 已生成路线
+  const handleOpen = useCallback(() => {
+    setPhase("opening");
+  }, []);
+
+  const handleConfettiDone = useCallback(async () => {
+    setIsGenerating(true);
+    setError(null);
+
+    try {
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          interests: inputs.interests,
+          budget: inputs.budget,
+          location: inputs.location,
+          people: inputs.people,
+          style: inputs.style,
+        }),
+      });
+
+      const json: GenerateResponse = await res.json();
+
+      if (!json.success || !json.data) {
+        setError(json.error || "生成失败");
+        setIsGenerating(false);
+        setPhase("shaking");
+        return;
+      }
+
+      const newRoute = json.data;
+      const giftId = nanoid();
+
+      setRoute(newRoute);
+      setGiftId(giftId);
+
+      // 存入历史
+      const gift: Gift = {
+        id: giftId,
+        createdAt: Date.now(),
+        inputs,
+        route: newRoute,
+      };
+      addToHistory(gift);
+
+      setIsGenerating(false);
+      setPhase("revealing");
+    } catch {
+      setError("网络错误，请检查网络后重试");
+      setIsGenerating(false);
+      setPhase("shaking");
+    }
+  }, [inputs, setRoute, setGiftId, setIsGenerating]);
+
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-bold text-center">{route.title}</h2>
-      <p className="text-sm text-muted-foreground text-center">{route.tips}</p>
-      {/* TODO: RouteCard + MapView */}
-      <div className="space-y-3">
-        {route.stops.map((stop, i) => (
-          <div
-            key={i}
-            className="flex gap-3 p-4 rounded-xl border bg-card"
+      {/* 盲盒阶段 */}
+      {(phase === "shaking" || phase === "opening") && !isGenerating && (
+        <div className="text-center space-y-4">
+          <p className="text-muted-foreground text-sm">
+            为你定制的盲盒已准备就绪
+          </p>
+          <div className="text-sm text-muted-foreground space-y-1">
+            <p>
+              📍 {inputs.location} | 💰 ¥{inputs.budget}
+            </p>
+            <p>
+              👥 {inputs.people}人 | 🎯 {inputs.style}
+            </p>
+          </div>
+
+          <GiftBox phase={phase} onOpen={handleOpen} />
+
+          {error && (
+            <p className="text-sm text-destructive bg-destructive/10 py-2 px-4 rounded-lg">
+              {error}
+            </p>
+          )}
+
+          <Button
+            variant="ghost"
+            onClick={reset}
+            className="rounded-xl text-muted-foreground"
+            size="sm"
           >
-            <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold shrink-0">
-              {i + 1}
-            </div>
-            <div>
-              <h4 className="font-semibold">{stop.name}</h4>
-              <p className="text-sm text-muted-foreground">{stop.reason}</p>
-              <div className="flex gap-3 mt-1 text-xs text-muted-foreground">
-                <span>💰 ¥{stop.estimatedCost}</span>
-                <span>⏱ {stop.durationMinutes}分钟</span>
+            ← 返回修改
+          </Button>
+        </div>
+      )}
+
+      {/* 撒花 */}
+      <Confetti fire={phase === "opening"} onComplete={handleConfettiDone} />
+
+      {/* 加载中 */}
+      {isGenerating && (
+        <div className="text-center py-12 space-y-4">
+          <div className="text-6xl animate-spin">🎲</div>
+          <p className="text-muted-foreground animate-pulse">
+            正在为你生成专属路线...
+          </p>
+          <p className="text-xs text-muted-foreground">
+            AI正在设计中，最多等待30秒
+          </p>
+        </div>
+      )}
+
+      {/* 路线揭晓 */}
+      {route &&
+        (phase === "revealing" || phase === "revealed") &&
+        !isGenerating && (
+          <div className="space-y-6">
+            <RouteCardReveal
+              route={route}
+              visible={
+                phase === "revealing" || phase === "revealed"
+              }
+            />
+
+            {/* 警告提示 */}
+            {route.warnings && route.warnings.length > 0 && (
+              <div className="p-3 rounded-xl bg-yellow-50 border border-yellow-200 text-sm text-yellow-800">
+                {route.warnings.map((w, i) => (
+                  <p key={i}>⚠️ {w}</p>
+                ))}
               </div>
+            )}
+
+            <div className="flex gap-3 pt-2">
+              <Button
+                onClick={() => {
+                  if (giftId) router.push(`/gift/${giftId}`);
+                }}
+                className="flex-1 rounded-xl"
+              >
+                查看详情 🗺️
+              </Button>
+              <Button
+                onClick={() => {
+                  setRoute(null as unknown as RoutePlan);
+                  setGiftId(null as unknown as string);
+                  setStep(2);
+                }}
+                variant="outline"
+                className="flex-1 rounded-xl"
+              >
+                换风格再来一盒
+              </Button>
+              <Button onClick={reset} variant="ghost" className="rounded-xl flex-shrink-0">
+                重新开始
+              </Button>
             </div>
           </div>
-        ))}
-      </div>
-      <div className="flex gap-2">
-        <Button onClick={reset} variant="outline" className="flex-1 rounded-xl">
-          再来一盒
-        </Button>
-      </div>
+        )}
     </div>
   );
 }
