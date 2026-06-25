@@ -2,10 +2,12 @@
 
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import { useWizardStore } from "@/stores/wizard-store";
 import { GiftBox } from "@/components/gift/GiftBox";
 import { Confetti } from "@/components/gift/Confetti";
 import { RouteCardReveal } from "@/components/gift/RouteCardReveal";
+import { MapView } from "@/components/route/MapView";
 import { Button } from "@/components/ui/button";
 import { addToHistory } from "@/lib/storage";
 import { nanoid } from "nanoid";
@@ -156,6 +158,15 @@ export function Step3Reveal() {
               }
             />
 
+            {/* 地图 */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.8 }}
+            >
+              <MapView stops={route.stops} className="h-[250px]" />
+            </motion.div>
+
             {/* 警告提示 */}
             {route.warnings && route.warnings.length > 0 && (
               <div className="p-3 rounded-xl bg-yellow-50 border border-yellow-200 text-sm text-yellow-800">
@@ -180,7 +191,7 @@ export function Step3Reveal() {
                   variant="outline"
                   className="flex-1 rounded-xl"
                 >
-                  查看详情 🗺️
+                  查看详情 📋
                 </Button>
                 <Button
                   onClick={() => {

@@ -28,6 +28,7 @@ export type PoiType =
   | "shopping"    // 购物
   | "nature"      // 自然风光
   | "entertainment" // 娱乐
+  | "hotel"       // 酒店
   | "other";
 
 // ==================== 路线数据 ====================
@@ -37,6 +38,9 @@ export interface RouteStop {
   estimatedCost: number;
   durationMinutes: number;
   reason: string;
+  startTime: string;    // "09:00"
+  endTime: string;       // "11:30"
+  transport?: string;    // "步行15分钟" | "打车20分钟"
   // 高德校验后填充
   lat?: number;
   lng?: number;

@@ -9,6 +9,11 @@ interface RouteCardRevealProps {
   visible: boolean;
 }
 
+function POI_ICON(type: string): string {
+  const map: Record<string, string> = { attraction:"🏛️", restaurant:"🍽️", cafe:"☕", shopping:"🛍️", nature:"🌿", entertainment:"🎭", hotel:"🏨", other:"📍" };
+  return map[type] || "📍";
+}
+
 export function RouteCardReveal({ route, visible }: RouteCardRevealProps) {
   if (!visible) return null;
 
@@ -64,15 +69,23 @@ export function RouteCardReveal({ route, visible }: RouteCardRevealProps) {
                   variants={itemVariants}
                   className="flex gap-3 p-3.5 rounded-2xl border bg-card shadow-sm"
                 >
-                  <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold shrink-0">
-                    {si + 1}
+                  <div className="flex flex-col items-center shrink-0">
+                    <span className="text-[10px] text-muted-foreground font-mono">{stop.startTime}</span>
+                    <div className="w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-[10px] font-bold my-0.5">
+                      {si + 1}
+                    </div>
+                    <span className="text-[10px] text-muted-foreground font-mono">{stop.endTime}</span>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h4 className="font-semibold text-sm">{stop.name}</h4>
-                    <p className="text-xs text-muted-foreground">{stop.reason}</p>
-                    <div className="flex gap-2 mt-1 text-[10px] text-muted-foreground">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-sm">{POI_ICON(stop.poiType)}</span>
+                      <h4 className="font-semibold text-sm">{stop.name}</h4>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-0.5">{stop.reason}</p>
+                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1 text-[10px] text-muted-foreground">
                       <span>💰 ¥{stop.estimatedCost}</span>
                       <span>⏱ {formatDuration(stop.durationMinutes)}</span>
+                      {stop.transport && <span className="text-primary/70">🚶 {stop.transport}</span>}
                     </div>
                   </div>
                 </motion.div>
@@ -85,15 +98,23 @@ export function RouteCardReveal({ route, visible }: RouteCardRevealProps) {
               variants={itemVariants}
               className="flex gap-3 p-3.5 rounded-2xl border bg-card shadow-sm"
             >
-              <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold shrink-0">
-                {i + 1}
+              <div className="flex flex-col items-center shrink-0">
+                <span className="text-[10px] text-muted-foreground font-mono">{stop.startTime || "—"}</span>
+                <div className="w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-[10px] font-bold my-0.5">
+                  {i + 1}
+                </div>
+                <span className="text-[10px] text-muted-foreground font-mono">{stop.endTime || "—"}</span>
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="font-semibold text-sm">{stop.name}</h4>
-                <p className="text-xs text-muted-foreground">{stop.reason}</p>
-                <div className="flex gap-2 mt-1 text-[10px] text-muted-foreground">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-sm">{POI_ICON(stop.poiType)}</span>
+                  <h4 className="font-semibold text-sm">{stop.name}</h4>
+                </div>
+                <p className="text-xs text-muted-foreground mt-0.5">{stop.reason}</p>
+                <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1 text-[10px] text-muted-foreground">
                   <span>💰 ¥{stop.estimatedCost}</span>
                   <span>⏱ {formatDuration(stop.durationMinutes)}</span>
+                  {stop.transport && <span className="text-primary/70">🚶 {stop.transport}</span>}
                 </div>
               </div>
             </motion.div>

@@ -54,10 +54,13 @@ export async function POST(request: Request) {
 
         validatedStops.push({
           name: s.name,
-          poiType: s.poiType,
+          poiType: s.poiType as RouteStop["poiType"],
           estimatedCost: s.estimatedCost,
           durationMinutes: s.durationMinutes,
           reason: s.reason,
+          startTime: String((s as Record<string, unknown>).startTime || ""),
+          endTime: String((s as Record<string, unknown>).endTime || ""),
+          transport: (s as Record<string, unknown>).transport as string | undefined,
           lat: v?.lat || undefined,
           lng: v?.lng || undefined,
           amapValidated: v?.amapFound || false,
@@ -77,10 +80,13 @@ export async function POST(request: Request) {
       allStopsRaw.forEach((s) =>
         validatedStops.push({
           name: s.name,
-          poiType: s.poiType,
+          poiType: s.poiType as RouteStop["poiType"],
           estimatedCost: s.estimatedCost,
           durationMinutes: s.durationMinutes,
           reason: s.reason,
+          startTime: String((s as Record<string, unknown>).startTime || ""),
+          endTime: String((s as Record<string, unknown>).endTime || ""),
+          transport: (s as Record<string, unknown>).transport as string | undefined,
           amapValidated: false,
         })
       );

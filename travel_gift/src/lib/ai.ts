@@ -2,21 +2,14 @@ import { z } from "zod";
 
 // ==================== Zod Schema ====================
 export const StopSchema = z.object({
-  name: z.string().min(1).describe("POI全名，必须是真实存在的地点"),
-  poiType: z
-    .enum([
-      "attraction",
-      "restaurant",
-      "cafe",
-      "shopping",
-      "nature",
-      "entertainment",
-      "other",
-    ])
-    .describe("地点类型"),
-  estimatedCost: z.number().min(0).describe("预估花费（元）"),
-  durationMinutes: z.number().min(10).max(300).describe("建议停留时间（分钟）"),
-  reason: z.string().min(1).max(80).describe("推荐理由，一句话"),
+  name: z.string().min(1).describe("POI全名"),
+  poiType: z.enum(["attraction","restaurant","cafe","shopping","nature","entertainment","hotel","other"]).describe("类型"),
+  estimatedCost: z.number().min(0).describe("花费（元）"),
+  durationMinutes: z.number().min(0).max(300).describe("停留分钟"),
+  reason: z.string().min(1).max(80).describe("推荐理由"),
+  startTime: z.string().describe("开始时间，如'09:00'"),
+  endTime: z.string().describe("结束时间，如'11:30'"),
+  transport: z.string().optional().describe("从上一站过来的交通方式+时间，如'步行15分钟'"),
 });
 
 const DaySchema = z.object({
@@ -34,10 +27,19 @@ export const RoutePlanSchema = z.object({
 export type GeneratedRoute = z.infer<typeof RoutePlanSchema>;
 
 // ==================== Prompt ====================
-const SYSTEM_PROMPT = `你是旅行路线设计师。严格使用用户指定城市的真实POI。禁止使用"老字号小吃店""城市公园"等泛化名称，必须用"西湖""知味观"这样的具体真实名称。
+const SYSTEM_PROMPT = `你是专业旅行规划师。为用户城市生成一日游路线。
+
+关键规则：
+1. 相邻景点距离不得超过5公里（确保步行或短途打车可达）
+2. 必须有明确时间安排：startTime和endTime，如"09:00"-"11:00"
+3. 每天必须包含至少1个餐厅（午餐）和1个咖啡馆/茶馆（下午茶）
+4. 多日路线每天最后1个stop必须是酒店（poiType:hotel）
+5. 第一个stop的开始时间建议设为09:00，后续stop紧密衔接
+6. 相邻stop之间填写transport字段（如"步行15分钟"或"打车10分钟 约15元"）
+7. 只用真实具体的地名（如"西湖"而非"某公园"）
 
 JSON结构：
-{"title":"路线名","days":[{"dayLabel":"Day 1","stops":[{"name":"具体POI名","poiType":"attraction|restaurant|cafe|shopping|nature|entertainment|other","estimatedCost":0,"durationMinutes":60,"reason":"理由"}]}],"totalBudget":0,"tips":"贴士"}`
+{"title":"XX市YY路线","days":[{"dayLabel":"Day 1","stops":[{"name":"POI名","poiType":"attraction|restaurant|cafe|shopping|nature|entertainment|hotel|other","estimatedCost":0,"durationMinutes":60,"reason":"理由","startTime":"09:00","endTime":"11:00","transport":"步行10分钟"}]}],"totalBudget":0,"tips":"贴士"}`
 
 function buildUserPrompt(inputs: {
   preferences: string[];
@@ -46,18 +48,17 @@ function buildUserPrompt(inputs: {
   daysCount: number;
   people: number;
 }): string {
-  const totalStops = Math.min(10, 3 + inputs.daysCount * 2);
+  const stopsPerDay = Math.min(6, 4 + Math.floor(inputs.daysCount));
   const c = inputs.location;
-  return `重要：以下所有地点必须是${c}市内的真实POI，绝对不能推荐${c}市以外的地方。
+  return `为${c}市设计${inputs.daysCount}天详细旅行计划。
 
-为${c}市设计${inputs.daysCount}天路线，${totalStops}个${c}市POI。
-偏好：${inputs.preferences.join("、")}
-预算${inputs.budget}元，${inputs.people}人
-
-JSON要求：
-- title必须包含"${c}"
-- stops所有name必须是${c}的真实地点
-- 禁止出现${c}以外城市的任何POI`
+要求：
+- 每天${stopsPerDay}个站点（含午餐、下午茶、酒店）
+- 相邻站点间距<5公里，步行或短途打车
+- 每个站点标注明确的开始/结束时间
+- 偏好：${inputs.preferences.join("、")}
+- 总预算：${inputs.budget}元，${inputs.people}人
+- 所有地点必须在${c}市内，不可跨城市`;
 }
 
 // ==================== 核心生成函数 ====================
@@ -76,7 +77,7 @@ async function callDeepSeek(
       model: "deepseek-chat",
       messages,
       temperature: 0.85,
-      max_tokens: 4000,
+      max_tokens: 8000,
       response_format: { type: "json_object" },
     }),
   });
