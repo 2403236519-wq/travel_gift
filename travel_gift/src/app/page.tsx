@@ -50,8 +50,8 @@ export default function Home() {
           {/* 主标题 */}
           <div className="space-y-4">
             <div className="inline-flex items-center gap-3">
-              <span className="text-4xl">🎁</span>
-              <h1 className="text-5xl font-extrabold tracking-tight gradient-text">
+              <span className="text-5xl">✦</span>
+              <h1 className="text-6xl font-extrabold tracking-tight gradient-text">
                 Travel Gift
               </h1>
             </div>

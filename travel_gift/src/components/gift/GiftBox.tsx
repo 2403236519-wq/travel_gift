@@ -73,11 +73,11 @@ export function GiftBox({ phase, onOpen }: GiftBoxProps) {
               borderTop: "none",
             }}
           />
-          {/* 盖子上的蝴蝶结 */}
-          <div className="absolute -top-1 left-1/2 -translate-x-1/2 flex gap-[2px]">
-            <div className="w-5 h-4 rounded-full" style={{ background: "linear-gradient(135deg, #7EC8E3, #5BA4C4)", transform: "rotate(-30deg)" }} />
-            <div className="w-5 h-4 rounded-full" style={{ background: "linear-gradient(135deg, #5BA4C4, #7EC8E3)", transform: "rotate(30deg)" }} />
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-white/90" />
+          {/* 盖子上的蝴蝶结（加大） */}
+          <div className="absolute -top-2 left-1/2 -translate-x-1/2 flex gap-[1px]">
+            <div className="w-8 h-5 rounded-full" style={{ background: "linear-gradient(135deg, #7EC8E3, #5BA4C4)", transform: "rotate(-25deg)", boxShadow: "0 2px 8px rgba(126,200,227,0.3)" }} />
+            <div className="w-8 h-5 rounded-full" style={{ background: "linear-gradient(135deg, #5BA4C4, #7EC8E3)", transform: "rotate(25deg)", boxShadow: "0 2px 8px rgba(126,200,227,0.3)" }} />
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full" style={{ background: "linear-gradient(135deg, #fff, #E0F0F8)", boxShadow: "0 1px 4px rgba(126,200,227,0.5)" }} />
           </div>
         </motion.div>
 
@@ -95,10 +95,10 @@ export function GiftBox({ phase, onOpen }: GiftBoxProps) {
             <div className="w-7 h-full opacity-40" style={{ background: "linear-gradient(180deg, #7EC8E3, #8ED4B0)" }} />
             <div className="h-7 w-full absolute opacity-40" style={{ background: "linear-gradient(90deg, #7EC8E3, #8ED4B0)" }} />
           </div>
-          {/* 中心装饰 - 钻石 */}
+          {/* 中心装饰 */}
           <div className="relative z-10 flex flex-col items-center gap-1">
-            <span className="text-3xl drop-shadow-lg">🎁</span>
-            <span className="text-[10px] font-bold tracking-widest text-muted-foreground/60">TRAVEL GIFT</span>
+            <span className="text-3xl drop-shadow-lg">✦</span>
+            <span className="text-[9px] font-bold tracking-[0.25em] text-muted-foreground/50">TRAVEL GIFT</span>
           </div>
           {/* 内发光 */}
           <div className="absolute inset-2 rounded-xl" style={{ background: "radial-gradient(circle at center, rgba(126,200,227,0.15) 0%, transparent 70%)" }} />
