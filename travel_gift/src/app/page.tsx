@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useWizardStore } from "@/stores/wizard-store";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import { NavActions } from "@/components/ui/NavActions";
 import { Step1Basic } from "@/components/wizard/Step1Basic";
 import { Step2Style } from "@/components/wizard/Step2Style";
 import { Step3Reveal } from "@/components/wizard/Step3Reveal";
@@ -107,20 +107,7 @@ export default function Home() {
           title={STEP_TITLES[step]}
           subtitle="旅行盲盒 · 未知即惊喜"
         />
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setStarted(false)}
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-          >
-            ← 首页
-          </button>
-          <Link
-            href="/history"
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-          >
-            📋 历史
-          </Link>
-        </div>
+        <NavActions showBack={true} showHistory={true} />
       </div>
 
       <ProgressBar currentStep={step} />

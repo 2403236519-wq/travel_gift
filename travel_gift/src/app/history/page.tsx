@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppHeader } from "@/components/ui/AppHeader";
+import { NavActions } from "@/components/ui/NavActions";
 import { Button } from "@/components/ui/button";
 import { getHistory } from "@/lib/storage";
 import { formatCurrency } from "@/lib/utils";
@@ -18,7 +19,10 @@ export default function HistoryPage() {
 
   return (
     <main className="min-h-screen p-4 max-w-lg mx-auto space-y-6">
-      <AppHeader title="📋 历史记录" />
+      <div className="flex items-center justify-between">
+        <AppHeader title="📋 历史记录" />
+        <NavActions showBack={false} showHome={true} />
+      </div>
 
       {gifts.length === 0 ? (
         <div className="text-center py-20 space-y-4">

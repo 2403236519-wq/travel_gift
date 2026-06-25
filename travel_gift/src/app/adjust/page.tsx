@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import { NavActions } from "@/components/ui/NavActions";
 import { MapView } from "@/components/route/MapView";
 import { Button } from "@/components/ui/button";
 import { useWizardStore } from "@/stores/wizard-store";
@@ -109,10 +109,7 @@ export default function AdjustPage() {
     <main className="min-h-screen p-4 max-w-lg mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <AppHeader title="自由调节路线" subtitle={route.title} />
-        <div className="flex items-center gap-2 shrink-0">
-          <button onClick={() => router.back()} className="text-xs text-muted-foreground hover:text-foreground">← 返回</button>
-          <Link href="/history" className="text-xs text-muted-foreground hover:text-foreground">📋 历史</Link>
-        </div>
+        <NavActions />
       </div>
       <ProgressBar currentStep={4} />
 
