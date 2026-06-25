@@ -12,39 +12,25 @@ export function Confetti({ fire, onComplete }: ConfettiProps) {
   useEffect(() => {
     if (!fire) return;
 
-    const duration = 1500;
+    const colors = ["#7EC8E3", "#8ED4B0", "#A8D8EA", "#B5E6CC", "#FFFFFF", "#C5E8F4"];
+    const duration = 2000;
     const end = Date.now() + duration;
 
-    const frame = () => {
-      // 左侧撒花
-      confetti({
-        particleCount: 3,
-        angle: 60,
-        spread: 55,
-        origin: { x: 0, y: 0.6 },
-        colors: ["#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#10b981"],
-      });
-      // 右侧撒花
-      confetti({
-        particleCount: 3,
-        angle: 120,
-        spread: 55,
-        origin: { x: 1, y: 0.6 },
-        colors: ["#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#10b981"],
-      });
+    // 第一波：从中心爆发
+    confetti({ particleCount: 60, spread: 80, origin: { x: 0.5, y: 0.5 }, colors, startVelocity: 45, ticks: 100 });
 
-      if (Date.now() < end) {
-        requestAnimationFrame(frame);
-      } else {
-        // 最后一波大的
-        confetti({
-          particleCount: 100,
-          spread: 100,
-          origin: { x: 0.5, y: 0.5 },
-          colors: ["#fbbf24", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899"],
-        });
-        setTimeout(() => onComplete?.(), 300);
+    const frame = () => {
+      const t = Date.now();
+      if (t > end) { setTimeout(() => onComplete?.(), 200); return; }
+
+      // 持续从两侧撒花
+      confetti({ particleCount: 2, angle: 50, spread: 40, origin: { x: 0.15, y: 0.6 }, colors });
+      confetti({ particleCount: 2, angle: 130, spread: 40, origin: { x: 0.85, y: 0.6 }, colors });
+      // 偶尔顶部
+      if (Math.random() > 0.7) {
+        confetti({ particleCount: 1, angle: 90, spread: 30, origin: { x: 0.5, y: 0.2 }, colors, startVelocity: 30 });
       }
+      requestAnimationFrame(frame);
     };
 
     frame();

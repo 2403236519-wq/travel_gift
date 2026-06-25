@@ -12,93 +12,102 @@ export function GiftBox({ phase, onOpen }: GiftBoxProps) {
   const isOpening = phase === "opening";
 
   return (
-    <div className="relative flex flex-col items-center">
+    <div className="relative flex flex-col items-center select-none">
       <motion.p
-        className="text-sm text-muted-foreground mb-8"
+        className="text-sm text-muted-foreground mb-8 font-medium"
         animate={isOpening ? { opacity: 0, y: -10 } : { opacity: 1, y: 0 }}
       >
-        {isOpening ? "正在拆开..." : "轻触礼盒，揭开惊喜"}
+        {isOpening ? "正在拆开..." : "点击礼盒，拆开你的旅行盲盒"}
       </motion.p>
 
       <motion.div
         className="relative cursor-pointer"
         onClick={() => { if (!isOpening) onOpen(); }}
         animate={isOpening
-          ? { scale: 0, opacity: 0, rotateZ: 0 }
-          : { rotateZ: [0, -4, 4, -8, 8, -3, 3, 0] }
+          ? { scale: 0, opacity: 0 }
+          : { rotateZ: [0, -5, 5, -9, 9, -4, 4, 0] }
         }
         transition={isOpening
           ? { duration: 0.5, ease: "easeIn" }
           : { duration: 2, repeat: Infinity, ease: "easeInOut" }
         }
+        whileHover={!isOpening ? { scale: 1.05 } : {}}
       >
-        {/* 光晕环 */}
+        {/* 外部光晕 */}
         <motion.div
-          className="absolute -inset-6 rounded-3xl pointer-events-none"
-          animate={isOpening
-            ? { opacity: 0, scale: 1.5 }
-            : {
-                boxShadow: [
-                  "0 0 40px rgba(126,200,227,0.3), 0 0 80px rgba(142,212,176,0.15)",
-                  "0 0 60px rgba(126,200,227,0.5), 0 0 100px rgba(142,212,176,0.3)",
-                  "0 0 40px rgba(126,200,227,0.3), 0 0 80px rgba(142,212,176,0.15)",
-                ],
-              }
-          }
+          className="absolute -inset-8 rounded-full pointer-events-none"
+          animate={{
+            boxShadow: [
+              "0 0 40px rgba(126,200,227,0.3), 0 0 80px rgba(142,212,176,0.15)",
+              "0 0 60px rgba(126,200,227,0.5), 0 0 100px rgba(142,212,176,0.3)",
+              "0 0 40px rgba(126,200,227,0.3), 0 0 80px rgba(142,212,176,0.15)",
+            ],
+          }}
           transition={{ duration: 2, repeat: Infinity }}
         />
 
-        {/* 盒盖 */}
+        {/* 盒盖（独立飞出） */}
         <motion.div
-          className="relative z-10 mx-auto w-[120px] h-[36px] rounded-t-2xl"
-          style={{
-            background: "linear-gradient(180deg, rgba(255,255,255,0.7) 0%, rgba(200,230,240,0.5) 100%)",
-            backdropFilter: "blur(10px)",
-            border: "1.5px solid rgba(255,255,255,0.8)",
-            borderBottom: "none",
-            boxShadow: "0 -4px 16px rgba(126,200,227,0.2)",
-          }}
+          className="relative z-10 mx-auto"
           animate={isOpening
-            ? { y: -100, rotateX: 70, opacity: 0 }
-            : { y: 0, rotateX: 0, opacity: 1 }
+            ? { y: -120, rotateX: 80, rotateZ: 15, opacity: 0 }
+            : { y: 0, rotateX: 0, rotateZ: 0, opacity: 1 }
           }
-          transition={isOpening
-            ? { duration: 0.6, ease: "easeOut" }
-            : { duration: 2, repeat: Infinity, ease: "easeInOut" }
-          }
+          transition={{ duration: 0.7, ease: [0.68, -0.55, 0.27, 1.55] }}
         >
-          {/* 盒盖丝带 */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-5 h-full rounded-t"
-            style={{ background: "linear-gradient(180deg, #7EC8E3, #8ED4B0)" }} />
+          {/* 盖子顶面 */}
+          <div className="w-[130px] h-[18px] rounded-t-xl"
+            style={{
+              background: "linear-gradient(180deg, rgba(255,255,255,0.7), rgba(200,235,245,0.5))",
+              backdropFilter: "blur(10px)",
+              border: "1.5px solid rgba(255,255,255,0.8)",
+              borderBottom: "none",
+              boxShadow: "0 -2px 12px rgba(126,200,227,0.2)",
+            }}
+          />
+          {/* 盖子下沿 */}
+          <div className="w-[134px] h-[14px] -mt-[1px] mx-auto rounded-b-md"
+            style={{
+              background: "linear-gradient(180deg, rgba(126,200,227,0.5), rgba(142,212,176,0.3))",
+              border: "1.5px solid rgba(255,255,255,0.7)",
+              borderTop: "none",
+            }}
+          />
+          {/* 盖子上的蝴蝶结 */}
+          <div className="absolute -top-1 left-1/2 -translate-x-1/2 flex gap-[2px]">
+            <div className="w-5 h-4 rounded-full" style={{ background: "linear-gradient(135deg, #7EC8E3, #5BA4C4)", transform: "rotate(-30deg)" }} />
+            <div className="w-5 h-4 rounded-full" style={{ background: "linear-gradient(135deg, #5BA4C4, #7EC8E3)", transform: "rotate(30deg)" }} />
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-white/90" />
+          </div>
         </motion.div>
 
         {/* 盒体 */}
-        <div
-          className="relative w-[120px] h-[110px] rounded-2xl flex items-center justify-center"
+        <div className="relative w-[130px] h-[130px] rounded-2xl flex items-center justify-center overflow-hidden"
           style={{
-            background: "linear-gradient(135deg, rgba(255,255,255,0.55) 0%, rgba(220,240,248,0.4) 100%)",
+            background: "linear-gradient(135deg, rgba(255,255,255,0.55), rgba(210,235,245,0.45))",
             backdropFilter: "blur(16px)",
-            border: "1.5px solid rgba(255,255,255,0.7)",
-            boxShadow: "0 8px 32px rgba(126,200,227,0.2), inset 0 1px 0 rgba(255,255,255,0.6)",
+            border: "1.5px solid rgba(255,255,255,0.75)",
+            boxShadow: "0 12px 40px rgba(126,200,227,0.2), inset 0 1px 0 rgba(255,255,255,0.5)",
           }}
         >
           {/* 十字丝带 */}
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="w-6 h-full" style={{ background: "linear-gradient(180deg, rgba(126,200,227,0.5), rgba(142,212,176,0.5))" }} />
-            <div className="h-6 w-full absolute" style={{ background: "linear-gradient(90deg, rgba(126,200,227,0.5), rgba(142,212,176,0.5))" }} />
+          <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
+            <div className="w-7 h-full opacity-40" style={{ background: "linear-gradient(180deg, #7EC8E3, #8ED4B0)" }} />
+            <div className="h-7 w-full absolute opacity-40" style={{ background: "linear-gradient(90deg, #7EC8E3, #8ED4B0)" }} />
           </div>
-          {/* 中心宝石 */}
-          <div
-            className="relative z-10 w-7 h-7 rounded-full flex items-center justify-center text-sm"
-            style={{
-              background: "linear-gradient(135deg, rgba(255,255,255,0.9), rgba(200,240,255,0.7))",
-              border: "1.5px solid rgba(255,255,255,0.9)",
-              boxShadow: "0 2px 12px rgba(126,200,227,0.4)",
-            }}
-          >
-            ✦
+          {/* 中心装饰 - 钻石 */}
+          <div className="relative z-10 flex flex-col items-center gap-1">
+            <span className="text-3xl drop-shadow-lg">🎁</span>
+            <span className="text-[10px] font-bold tracking-widest text-muted-foreground/60">TRAVEL GIFT</span>
           </div>
+          {/* 内发光 */}
+          <div className="absolute inset-2 rounded-xl" style={{ background: "radial-gradient(circle at center, rgba(126,200,227,0.15) 0%, transparent 70%)" }} />
         </div>
+
+        {/* 底部阴影 */}
+        <div className="mx-auto mt-1 w-[100px] h-2 rounded-full"
+          style={{ background: "rgba(126,200,227,0.2)", filter: "blur(4px)" }}
+        />
       </motion.div>
     </div>
   );
