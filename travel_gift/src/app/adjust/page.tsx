@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppHeader } from "@/components/ui/AppHeader";
@@ -10,6 +10,12 @@ import { Button } from "@/components/ui/button";
 import { useWizardStore } from "@/stores/wizard-store";
 import type { RouteDay, RouteStop, PoiType } from "@/types";
 
+interface AmapSuggestion {
+  name: string;
+  address: string;
+  location: string; // "lng,lat"
+}
+
 export default function AdjustPage() {
   const router = useRouter();
   const {
@@ -17,49 +23,84 @@ export default function AdjustPage() {
     adjustedDays,
     initAdjustedRoute,
     moveStop,
+    addStopToDay,
     addDay,
     removeDay,
     resetAdjustedRoute,
+    recalcTimes,
   } = useWizardStore();
 
   const [dragIdx, setDragIdx] = useState<{ stopIdx: number; dayIdx: number } | null>(null);
-  const [newStopName, setNewStopName] = useState("");
+  const [searchText, setSearchText] = useState("");
+  const [suggestions, setSuggestions] = useState<AmapSuggestion[]>([]);
   const [targetDay, setTargetDay] = useState(0);
+  const [searching, setSearching] = useState(false);
 
   useEffect(() => {
     if (!route) { router.push("/"); return; }
     if (adjustedDays.length === 0) initAdjustedRoute();
   }, [route, adjustedDays.length, initAdjustedRoute, router]);
 
+  // 高德搜索
+  const doSearch = useCallback(async (keyword: string) => {
+    if (keyword.length < 1) { setSuggestions([]); return; }
+    setSearching(true);
+    try {
+      const res = await fetch(`/api/amap/poi?keyword=${encodeURIComponent(keyword)}&city=${useWizardStore.getState().inputs.location || ""}`);
+      const json = await res.json();
+      if (json.success && json.data) {
+        setSuggestions(json.data.map((p: Record<string, unknown>) => ({
+          name: p.name as string,
+          address: p.address as string,
+          location: p.location as string,
+        })));
+      } else {
+        setSuggestions([]);
+      }
+    } catch { setSuggestions([]); }
+    setSearching(false);
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => doSearch(searchText), 300);
+    return () => clearTimeout(timer);
+  }, [searchText, doSearch]);
+
   if (!route) return null;
 
-  const handleDragStart = (stopIdx: number, dayIdx: number) => setDragIdx({ stopIdx, dayIdx });
-  const handleDrop = (toDay: number) => {
-    if (!dragIdx) return;
-    moveStop(dragIdx.stopIdx, dragIdx.dayIdx, toDay);
-    setDragIdx(null);
-  };
-  const handleDragOver = (e: React.DragEvent) => e.preventDefault();
-
-  const handleAddStop = () => {
-    const name = newStopName.trim();
-    if (!name) return;
-    const newStop: RouteStop = {
-      name,
+  const handleAdd = (item: AmapSuggestion) => {
+    const [lng, lat] = item.location.split(",").map(Number);
+    const stop: RouteStop = {
+      name: item.name,
       poiType: "other" as PoiType,
       estimatedCost: 0,
       durationMinutes: 60,
-      reason: "手动添加",
+      reason: item.address || "手动添加",
       startTime: "",
       endTime: "",
+      lat, lng,
+      amapValidated: true,
+      amapFound: true,
     };
-    // 直接把 stop 加到目标天的 stops 中——通过 move 一个不存在的 stop...
-    // 改用直接操作 adjustedDays
-    const store = useWizardStore.getState();
-    const days = [...store.adjustedDays];
-    days[targetDay] = { ...days[targetDay], stops: [...days[targetDay].stops, newStop] };
-    useWizardStore.setState({ adjustedDays: days });
-    setNewStopName("");
+    addStopToDay(stop, targetDay);
+    recalcTimes();
+    setSearchText("");
+    setSuggestions([]);
+  };
+
+  const handleMove = (stopIdx: number, fromDay: number, toDay: number) => {
+    moveStop(stopIdx, fromDay, toDay);
+    recalcTimes();
+  };
+
+  const handleRemove = (dayIndex: number) => {
+    removeDay(dayIndex);
+    recalcTimes();
+  };
+
+  const handleReset = () => {
+    resetAdjustedRoute();
+    recalcTimes();
   };
 
   const allStops: RouteStop[] = adjustedDays.flatMap((d) => d.stops);
@@ -80,66 +121,71 @@ export default function AdjustPage() {
         <MapView stops={allStops} className="h-[200px]" />
       )}
 
-      {/* 手动添加景点 */}
-      <div className="flex gap-2 items-end">
-        <div className="flex-1">
-          <label className="text-xs text-muted-foreground mb-1 block">🔍 手动添加景点</label>
-          <input
-            type="text"
-            placeholder="输入地点名称，如：西湖"
-            value={newStopName}
-            onChange={(e) => setNewStopName(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleAddStop()}
-            className="w-full px-3 py-2.5 rounded-xl border-2 border-border bg-white text-sm focus:outline-none focus:border-primary transition-colors"
-          />
+      {/* 搜索添加景点 */}
+      <div className="space-y-2">
+        <div className="flex gap-2 items-end">
+          <div className="flex-1 relative">
+            <label className="text-xs text-muted-foreground mb-1 block">🔍 在地图上搜索并添加景点</label>
+            <input
+              type="text"
+              placeholder="输入地点名称，如：西湖"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              className="w-full px-3 py-2.5 rounded-xl border-2 border-border bg-white text-sm focus:outline-none focus:border-primary transition-colors"
+            />
+            {searching && <span className="absolute right-3 top-9 text-xs text-muted-foreground animate-pulse">搜索中...</span>}
+          </div>
+          <select value={targetDay} onChange={(e) => setTargetDay(Number(e.target.value))}
+            className="px-2 py-2.5 rounded-xl border-2 border-border bg-white text-xs focus:outline-none">
+            {adjustedDays.map((d, i) => <option key={i} value={i}>{d.dayLabel}</option>)}
+          </select>
         </div>
-        <select
-          value={targetDay}
-          onChange={(e) => setTargetDay(Number(e.target.value))}
-          className="px-2 py-2.5 rounded-xl border-2 border-border bg-white text-xs focus:outline-none"
-        >
-          {adjustedDays.map((d, i) => (
-            <option key={i} value={i}>{d.dayLabel}</option>
-          ))}
-        </select>
-        <Button size="sm" onClick={handleAddStop} className="rounded-xl shrink-0">添加</Button>
+        {/* 搜索结果下拉 */}
+        {suggestions.length > 0 && (
+          <div className="bg-white border rounded-xl shadow-lg max-h-48 overflow-y-auto divide-y">
+            {suggestions.map((item, i) => (
+              <button key={i} onClick={() => handleAdd(item)}
+                className="w-full text-left px-3 py-2.5 hover:bg-muted transition-colors text-sm">
+                <span className="font-medium">{item.name}</span>
+                <span className="text-xs text-muted-foreground ml-2">{item.address}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* 拖拽排序 */}
       <div className="space-y-3">
-        <h2 className="text-sm font-medium text-muted-foreground">📅 拖拽调整（拖动停靠点到目标天）</h2>
+        <h2 className="text-sm font-medium text-muted-foreground">📅 拖拽日程（拖动停靠点到目标天，时间自动重算）</h2>
         {adjustedDays.map((day: RouteDay) => (
-          <div
-            key={day.dayLabel}
+          <div key={day.dayLabel}
             className="rounded-2xl border-2 border-dashed p-4 space-y-2 transition-colors"
             style={{ borderColor: dragIdx ? "#E8955C" : "#EDE4DB", backgroundColor: dragIdx ? "#FFF5EE" : "#FAFAF9" }}
-            onDrop={() => handleDrop(adjustedDays.indexOf(day))}
-            onDragOver={handleDragOver}
+            onDrop={() => { const di = adjustedDays.indexOf(day); if (dragIdx) handleMove(dragIdx.stopIdx, dragIdx.dayIdx, di); setDragIdx(null); }}
+            onDragOver={(e) => e.preventDefault()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-sm">{day.dayLabel} · {day.stops.length}个停靠点</h3>
+              <h3 className="font-semibold text-sm">{day.dayLabel} · {day.stops.length}站</h3>
               {adjustedDays.length > 1 && (
-                <button onClick={() => removeDay(adjustedDays.indexOf(day))} className="text-[10px] px-2 py-1 rounded-lg bg-red-100 text-red-600 hover:bg-red-200">删除</button>
+                <button onClick={() => handleRemove(adjustedDays.indexOf(day))}
+                  className="text-[10px] px-2 py-1 rounded-lg bg-red-100 text-red-600 hover:bg-red-200">删除</button>
               )}
             </div>
             {day.stops.length === 0 ? (
-              <p className="text-xs text-muted-foreground py-3 text-center">拖放停靠点到此处</p>
+              <p className="text-xs text-muted-foreground py-3 text-center">拖放停靠点到此处或在上方搜索添加</p>
             ) : (
-              <div className="space-y-2">
-                {day.stops.map((stop: RouteStop, stopIdx: number) => (
-                  <div
-                    key={`${stopIdx}-${stop.name}`}
-                    draggable
-                    onDragStart={() => handleDragStart(stopIdx, adjustedDays.indexOf(day))}
-                    className={`flex items-center gap-3 p-3 rounded-xl border bg-white cursor-grab active:cursor-grabbing transition-all hover:shadow-md ${dragIdx?.stopIdx === stopIdx && dragIdx?.dayIdx === adjustedDays.indexOf(day) ? "opacity-40 scale-95" : ""}`}
+              <div className="space-y-1.5">
+                {day.stops.map((stop: RouteStop, si: number) => (
+                  <div key={`${si}-${stop.name}`} draggable
+                    onDragStart={() => setDragIdx({ stopIdx: si, dayIdx: adjustedDays.indexOf(day) })}
+                    className={`flex items-center gap-2 p-2.5 rounded-xl border bg-white cursor-grab active:cursor-grabbing transition-all hover:shadow-sm ${dragIdx?.stopIdx === si && dragIdx?.dayIdx === adjustedDays.indexOf(day) ? "opacity-30" : ""}`}
                   >
-                    <span className="text-muted-foreground text-lg shrink-0">≡</span>
+                    <span className="text-muted-foreground shrink-0">≡</span>
+                    <span className="text-[10px] font-mono text-muted-foreground w-14 shrink-0">{stop.startTime}</span>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{stop.name}</p>
-                      <p className="text-[10px] text-muted-foreground">
-                        {stop.startTime && `${stop.startTime}-${stop.endTime}`} · {stop.durationMinutes}分钟
-                      </p>
                     </div>
+                    <span className="text-[10px] text-muted-foreground shrink-0">{stop.durationMinutes}m</span>
                   </div>
                 ))}
               </div>
@@ -149,9 +195,8 @@ export default function AdjustPage() {
         <Button variant="outline" size="sm" onClick={addDay} className="w-full rounded-xl">+ 添加一天</Button>
       </div>
 
-      {/* 底部 */}
       <div className="flex gap-3 pt-2">
-        <Button variant="outline" onClick={resetAdjustedRoute} className="flex-1 rounded-xl">← 恢复默认</Button>
+        <Button variant="outline" onClick={handleReset} className="flex-1 rounded-xl">← 恢复默认</Button>
         <Button onClick={() => router.push("/depart")} className="flex-1 rounded-xl">保存调整 →</Button>
       </div>
     </main>

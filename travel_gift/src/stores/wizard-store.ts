@@ -27,9 +27,11 @@ interface WizardState {
   adjustedDays: RouteDay[];
   initAdjustedRoute: () => void;
   moveStop: (stopIndex: number, fromDay: number, toDay: number) => void;
+  addStopToDay: (stop: RouteStop, dayIndex: number) => void;
   addDay: () => void;
   removeDay: (dayIndex: number) => void;
   resetAdjustedRoute: () => void;
+  recalcTimes: () => void;
 
   reset: () => void;
 }
@@ -108,6 +110,13 @@ export const useWizardStore = create<WizardState>((set) => ({
       days[toDay].stops.push(stop);
       return { adjustedDays: days };
     }),
+  addStopToDay: (stop: RouteStop, dayIndex: number) =>
+    set((s) => {
+      const days = s.adjustedDays.map((d: RouteDay, i: number) =>
+        i === dayIndex ? { ...d, stops: [...d.stops, stop] } : { ...d, stops: [...d.stops] }
+      );
+      return { adjustedDays: days };
+    }),
   addDay: () =>
     set((s) => ({
       adjustedDays: [
@@ -124,6 +133,21 @@ export const useWizardStore = create<WizardState>((set) => ({
       return {
         adjustedDays: days.map((d: RouteDay, i: number) => ({ ...d, dayLabel: `Day ${i + 1}` })),
       };
+    }),
+  recalcTimes: () =>
+    set((s) => {
+      const days = s.adjustedDays.map((day: RouteDay) => {
+        let t = 540; // 09:00
+        const stops = day.stops.map((stop: RouteStop) => {
+          const dur = stop.durationMinutes || 60;
+          if (stop.poiType === "restaurant" && t < 720) t = 720;
+          const start = t; const end = start + dur; t = end + 15;
+          const f = (m: number) => `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
+          return { ...stop, startTime: f(start), endTime: f(end) };
+        });
+        return { ...day, stops };
+      });
+      return { adjustedDays: days };
     }),
   resetAdjustedRoute: () =>
     set((s) => {
