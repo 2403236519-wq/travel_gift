@@ -64,24 +64,18 @@ export default function Home() {
           <div className="space-y-3">
             <div className="grid grid-cols-3 gap-3">
               {STYLE_PREVIEWS.slice(0, 3).map((s) => (
-                <div
-                  key={s.label}
-                  className="p-4 rounded-2xl bg-white border border-border/50 shadow-sm hover:shadow-md transition-shadow text-center"
-                >
+                <div key={s.label} className="glass p-4 rounded-2xl text-center hover:shadow-xl transition-all cursor-default">
                   <div className="text-3xl mb-1">{s.emoji}</div>
-                  <div className="text-sm font-semibold text-foreground">{s.label}</div>
+                  <div className="text-sm font-semibold">{s.label}</div>
                   <div className="text-xs text-muted-foreground mt-0.5">{s.desc}</div>
                 </div>
               ))}
             </div>
             <div className="grid grid-cols-2 gap-3 max-w-[68%] mx-auto">
               {STYLE_PREVIEWS.slice(3, 5).map((s) => (
-                <div
-                  key={s.label}
-                  className="p-4 rounded-2xl bg-white border border-border/50 shadow-sm hover:shadow-md transition-shadow text-center"
-                >
+                <div key={s.label} className="glass p-4 rounded-2xl text-center hover:shadow-xl transition-all cursor-default">
                   <div className="text-3xl mb-1">{s.emoji}</div>
-                  <div className="text-sm font-semibold text-foreground">{s.label}</div>
+                  <div className="text-sm font-semibold">{s.label}</div>
                   <div className="text-xs text-muted-foreground mt-0.5">{s.desc}</div>
                 </div>
               ))}
@@ -89,16 +83,12 @@ export default function Home() {
           </div>
 
           {/* CTA 按钮 */}
-          <Button
+          <button
             onClick={() => setStarted(true)}
-            className="w-full h-14 text-lg rounded-2xl font-semibold tracking-wide"
-            style={{
-              background: "linear-gradient(135deg, #E8955C, #D4734A)",
-              boxShadow: "0 8px 30px rgba(232, 149, 92, 0.35)",
-            }}
+            className="btn-glow w-full h-14 text-lg rounded-2xl"
           >
             开始我的旅行盲盒 →
-          </Button>
+          </button>
 
           {/* 底部计数 */}
           <p className="text-sm text-muted-foreground">
